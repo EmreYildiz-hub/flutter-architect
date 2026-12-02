@@ -1,0 +1,316 @@
+{
+  "name": "flutter-architect",
+  "displayName": "Flutter Architect",
+  "description": "%extension.description%",
+  "version": "1.0.0",
+  "publisher": "your-publisher-id",
+  "license": "MIT",
+  "icon": "icon.png",
+  "homepage": "https://github.com/EmreYildiz-hub/flutter-architect#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EmreYildiz-hub/flutter-architect.git"
+  },
+  "bugs": {
+    "url": "https://github.com/EmreYildiz-hub/flutter-architect/issues"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "flutter",
+    "dart",
+    "architecture",
+    "clean architecture",
+    "feature first",
+    "bloc",
+    "cubit",
+    "riverpod",
+    "provider",
+    "get_it",
+    "injectable",
+    "go_router",
+    "auto_route",
+    "freezed",
+    "json_serializable",
+    "dio",
+    "generator",
+    "scaffold",
+    "boilerplate",
+    "templates"
+  ],
+  "galleryBanner": {
+    "color": "#0B1F3A",
+    "theme": "dark"
+  },
+  "activationEvents": [
+    "workspaceContains:**/pubspec.yaml",
+    "onWebviewPanel:flutterArchitect.dashboard"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "flutterArchitect.openDashboard",
+        "title": "%command.openDashboard%",
+        "category": "Flutter Architect",
+        "icon": "$(layout)"
+      },
+      {
+        "command": "flutterArchitect.initializeArchitecture",
+        "title": "%command.initializeArchitecture%",
+        "category": "Flutter Architect"
+      },
+      {
+        "command": "flutterArchitect.createFeature",
+        "title": "%command.createFeature%",
+        "category": "Flutter Architect"
+      },
+      {
+        "command": "flutterArchitect.createCubit",
+        "title": "%command.createCubit%",
+        "category": "Flutter Architect"
+      },
+      {
+        "command": "flutterArchitect.createBloc",
+        "title": "%command.createBloc%",
+        "category": "Flutter Architect"
+      },
+      {
+        "command": "flutterArchitect.createService",
+        "title": "%command.createService%",
+        "category": "Flutter Architect"
+      },
+      {
+        "command": "flutterArchitect.createModel",
+        "title": "%command.createModel%",
+        "category": "Flutter Architect"
+      },
+      {
+        "command": "flutterArchitect.createWidget",
+        "title": "%command.createWidget%",
+        "category": "Flutter Architect"
+      },
+      {
+        "command": "flutterArchitect.createPage",
+        "title": "%command.createPage%",
+        "category": "Flutter Architect"
+      },
+      {
+        "command": "flutterArchitect.registerDependency",
+        "title": "%command.registerDependency%",
+        "category": "Flutter Architect"
+      },
+      {
+        "command": "flutterArchitect.generateRouting",
+        "title": "%command.generateRouting%",
+        "category": "Flutter Architect"
+      },
+      {
+        "command": "flutterArchitect.analyzeProject",
+        "title": "%command.analyzeProject%",
+        "category": "Flutter Architect"
+      },
+      {
+        "command": "flutterArchitect.openSettings",
+        "title": "%command.openSettings%",
+        "category": "Flutter Architect",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "flutterArchitect.refreshProjects",
+        "title": "%command.refreshProjects%",
+        "category": "Flutter Architect",
+        "icon": "$(refresh)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "flutterArchitect",
+          "title": "Flutter Architect",
+          "icon": "media/icons/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "flutterArchitect": [
+        {
+          "id": "flutterArchitect.quickActions",
+          "name": "%view.quickActions%"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "flutterArchitect.openDashboard",
+          "when": "view == flutterArchitect.quickActions",
+          "group": "navigation@1"
+        },
+        {
+          "command": "flutterArchitect.refreshProjects",
+          "when": "view == flutterArchitect.quickActions",
+          "group": "navigation@2"
+        },
+        {
+          "command": "flutterArchitect.openSettings",
+          "when": "view == flutterArchitect.quickActions",
+          "group": "navigation@3"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "flutterArchitect.createFeature",
+          "when": "explorerResourceIsFolder && flutterArchitect.hasFlutterProject",
+          "group": "flutterArchitect@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Flutter Architect",
+      "properties": {
+        "flutterArchitect.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "en",
+            "tr"
+          ],
+          "enumDescriptions": [
+            "%config.language.auto%",
+            "%config.language.en%",
+            "%config.language.tr%"
+          ],
+          "default": "auto",
+          "description": "%config.language.description%"
+        },
+        "flutterArchitect.showStatusBarItem": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showStatusBarItem.description%"
+        }
+      }
+    },
+    "walkthroughs": [
+      {
+        "id": "flutterArchitect.getStarted",
+        "title": "%walkthrough.title%",
+        "description": "%walkthrough.description%",
+        "steps": [
+          {
+            "id": "dashboard",
+            "title": "%walkthrough.dashboard.title%",
+            "description": "%walkthrough.dashboard.description%",
+            "media": {
+              "image": "media/screenshots/overview.png",
+              "altText": "%walkthrough.dashboard.title%"
+            },
+            "completionEvents": [
+              "onCommand:flutterArchitect.openDashboard"
+            ]
+          },
+          {
+            "id": "wizard",
+            "title": "%walkthrough.wizard.title%",
+            "description": "%walkthrough.wizard.description%",
+            "media": {
+              "image": "media/screenshots/wizard.png",
+              "altText": "%walkthrough.wizard.title%"
+            },
+            "completionEvents": [
+              "onCommand:flutterArchitect.initializeArchitecture"
+            ]
+          },
+          {
+            "id": "feature",
+            "title": "%walkthrough.feature.title%",
+            "description": "%walkthrough.feature.description%",
+            "media": {
+              "image": "media/screenshots/features.png",
+              "altText": "%walkthrough.feature.title%"
+            },
+            "completionEvents": [
+              "onCommand:flutterArchitect.createFeature"
+            ]
+          },
+          {
+            "id": "analyze",
+            "title": "%walkthrough.analyze.title%",
+            "description": "%walkthrough.analyze.description%",
+            "media": {
+              "image": "media/screenshots/analysis.png",
+              "altText": "%walkthrough.analyze.title%"
+            },
+            "completionEvents": [
+              "onCommand:flutterArchitect.analyzeProject"
+            ]
+          },
+          {
+            "id": "templates",
+            "title": "%walkthrough.templates.title%",
+            "description": "%walkthrough.templates.description%",
+            "media": {
+              "image": "media/screenshots/templates.png",
+              "altText": "%walkthrough.templates.title%"
+            },
+            "completionEvents": [
+              "onCommand:flutterArchitect.openDashboard"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build:production",
+    "build": "node esbuild.mjs",
+    "build:production": "node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "compile-tests": "tsc -p tsconfig.test.json",
+    "check": "npm run typecheck && npm run lint && npm run build && npm run compile-tests",
+    "test": "npm run check && npm run test:unit",
+    "test:unit": "mocha \"out/test/unit/**/*.test.js\"",
+    "test:integration": "npm run check && vscode-test",
+    "test:all": "npm run check && npm run test:unit && vscode-test",
+    "package": "vsce package --no-dependencies",
+    "test:flutter": "npm run check && node out/test/flutter/verifyGenerated.js"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/mocha": "10.0.10",
+    "@types/node": "22.20.7",
+    "@types/vscode": "1.95.0",
+    "@vscode/test-cli": "0.0.15",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "eslint": "9.39.5",
+    "mocha": "11.8.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%capabilities.untrustedWorkspaces%"
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "%capabilities.virtualWorkspaces%"
+    }
+  },
+  "pricing": "Free",
+  "qna": "marketplace"
+}

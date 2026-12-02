@@ -1,0 +1,12 @@
+**
+!dist/extension.js
+!dist/webview/dashboard.js
+!media/**
+!icon.png
+!package.json
+!package.nls.json
+!package.nls.tr.json
+!README.md
+!README.tr.md
+!CHANGELOG.md
+!LICENSE

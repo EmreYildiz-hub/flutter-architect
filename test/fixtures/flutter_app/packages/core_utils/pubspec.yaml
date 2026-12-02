@@ -1,0 +1,6 @@
+# A pure Dart package inside the workspace: must NOT be reported as a Flutter project.
+name: core_utils
+environment:
+  sdk: ^3.5.0
+dependencies:
+  meta: ^1.15.0
