@@ -9,6 +9,8 @@ name: Release
 on:
   push:
     tags: ['v*.*.*']
+  # Started by the Prepare release workflow (and DevOrbit) with --ref vX.Y.Z.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -26,6 +28,10 @@ jobs:
       - run: npm ci
       - name: Tag matches package.json version
         run: |
+          if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
+            echo "::error::Run this workflow on a version tag (vX.Y.Z), not on a branch"
+            exit 1
+          fi
           VERSION=$(node -p "require('./package.json').version")
           if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
             echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $VERSION"
