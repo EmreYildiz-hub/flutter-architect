@@ -6,7 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [1.0.0] - 2026-12-02
 
-First Marketplace release.
+First public release.
+
+### Highlights
+- **Architecture Wizard**: architecture (Pragmatic Feature-First, Clean, Feature-First, Custom), state management
+  (Cubit, Bloc, both, none), DI (GetIt, GetIt + Injectable, Riverpod, Provider, manual), data access, network
+  (Dio, HTTP), routing (GoRouter, AutoRoute, Navigator 1.0/2.0), models (manual, json_serializable, Freezed),
+  storage and theme. Only what you choose is generated.
+- **Generators**: Feature, Cubit, Bloc, Service, Model, Widget, Page, Register Dependency, Generate Routing,
+  Add Network, Add Storage — all following your architecture.
+- **Project Analysis** (read-only) and **custom templates** shared through the repository.
+- **Safe by design**: preview and approval for every file, dry run, all-or-nothing writes, undo, Restricted Mode.
+- English and Turkish interface; works offline; generated code is checked with `flutter analyze` and `flutter test`.
 
 ### Added
 - **Get started walkthrough** (Help → Welcome) with five steps and screenshots.

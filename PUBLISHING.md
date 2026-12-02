@@ -34,10 +34,38 @@ project, run the wizard in a throw-away project and check the walkthrough (*Help
 
 ## 4. Publish
 
+Global Azure DevOps Personal Access Tokens were retired on **1 December 2026**, so `vsce login` with an
+"All accessible organizations" token no longer works. Use one of these instead:
+
+### First release: upload the VSIX in the browser
+
+1. <https://marketplace.visualstudio.com/manage> → publisher **EmreY** → **+ New extension** → **Visual Studio Code**.
+2. Upload `flutter-architect-<version>.vsix` and wait for the verification to finish.
+
+### Every release: tag → GitHub Release (+ Marketplace)
+
+The [Release workflow](.github/workflows/publish.yml) runs when a version tag is pushed:
+
 ```bash
-npx vsce login <publisher-id>
-npx vsce publish                 # or: npx vsce publish minor / patch
+npm version patch          # or minor / major — updates package.json and creates the tag
+git push --follow-tags
 ```
+
+It tests and packages the extension, creates a **GitHub Release** with the `.vsix` and the matching
+CHANGELOG section, and — when enabled — publishes to the Marketplace with **Trusted Publishing** (OIDC, no token).
+
+Enable Marketplace publishing once:
+
+1. Marketplace manage page → publisher **EmreY** → **Trusted Publishing** → **Create**:
+   - Policy name: `Release workflow`
+   - Repository owner: `EmreYildiz-hub`
+   - Repository: `flutter-architect`
+   - Workflow: `publish.yml`
+   - Environment: *(empty)*
+2. GitHub → repository **Settings → Secrets and variables → Actions → Variables** →
+   **New repository variable** `MARKETPLACE_TRUSTED_PUBLISHING` = `true`.
+
+`--skip-duplicate` makes the workflow succeed when that version was already uploaded by hand.
 
 Optional — Open VSX (VSCodium, Cursor …): create a token at <https://open-vsx.org>, then
 `npx ovsx publish flutter-architect-<version>.vsix -p <token>`.
