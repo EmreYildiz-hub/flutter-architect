@@ -39,6 +39,19 @@ export function runProcess(command: string, args: readonly string[], options: Ru
       options.onOutput?.(chunk);
     });
     child.on('error', reject);
-    child.on('close', (exitCode) => resolve({ exitCode, stdout, stderr }));
+    child.on('close', (exitCode) => {
+      // cmd.exe reports a missing .bat/.cmd as a normal failure; surface it like spawn's ENOENT
+      // so callers can show "Flutter SDK not found" on Windows too.
+      if (needsShell && exitCode !== 0 && isWindowsCommandNotFound(stderr)) {
+        reject(Object.assign(new Error(`${command} not found`), { code: 'ENOENT' }));
+        return;
+      }
+      resolve({ exitCode, stdout, stderr });
+    });
   });
+}
+
+/** cmd.exe's "is not recognized as an internal or external command" message (English, French, German, Turkish). */
+export function isWindowsCommandNotFound(stderr: string): boolean {
+  return /is not recognized as an internal or external command|n'est pas reconnu en tant que commande|wird nicht als interner oder externer Befehl|iç ya da dış komut/i.test(stderr);
 }

@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import { CommandIds } from '../../src/commands/commandIds';
 import type { FlutterArchitectApi } from '../../src/extension';
 
-const EXTENSION_ID = 'your-publisher-id.flutter-architect';
+const EXTENSION_ID = 'EmreY.flutter-architect';
 
 function dashboardTabs(): vscode.Tab[] {
   return vscode.window.tabGroups.all

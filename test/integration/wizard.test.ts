@@ -5,7 +5,7 @@ import * as vscode from 'vscode';
 import { DEFAULT_CHOICES } from '../../src/core/config/architectureConfig';
 import type { FlutterArchitectApi } from '../../src/extension';
 
-const EXTENSION_ID = 'your-publisher-id.flutter-architect';
+const EXTENSION_ID = 'EmreY.flutter-architect';
 
 const TEMPLATE_MAIN = `import 'package:flutter/material.dart';
 

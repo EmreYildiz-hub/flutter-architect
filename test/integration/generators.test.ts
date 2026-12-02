@@ -6,7 +6,7 @@ import { DEFAULT_CHOICES } from '../../src/core/config/architectureConfig';
 import type { FlutterArchitectApi } from '../../src/extension';
 import type { FeatureRequest } from '../../src/webview/protocol';
 
-const EXTENSION_ID = 'your-publisher-id.flutter-architect';
+const EXTENSION_ID = 'EmreY.flutter-architect';
 
 const FEATURE: FeatureRequest = {
   kind: 'feature',

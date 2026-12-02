@@ -1,6 +1,7 @@
 import * as assert from 'node:assert/strict';
 import { CommandIds } from '../../src/commands/commandIds';
 import { DEFAULT_CHOICES } from '../../src/core/config/architectureConfig';
+import { isWindowsCommandNotFound } from '../../src/utils/process';
 import { parseSettingUpdate } from '../../src/settings/settingsModel';
 import { parseGeneratorRequest, parseWebviewMessage } from '../../src/webview/protocol';
 
@@ -111,5 +112,13 @@ describe('generator requests', () => {
     ]) {
       assert.equal(parseGeneratorRequest(raw), undefined, JSON.stringify(raw).slice(0, 80));
     }
+  });
+});
+
+describe('Windows command detection', () => {
+  it('recognises cmd.exe "command not found" messages', () => {
+    assert.equal(isWindowsCommandNotFound("'flutter.bat' is not recognized as an internal or external command,"), true);
+    assert.equal(isWindowsCommandNotFound("'flutter.bat' iç ya da dış komut, çalıştırılabilir program ya da toplu iş dosyası olarak tanınmıyor."), true);
+    assert.equal(isWindowsCommandNotFound('Because shop depends on dio …'), false);
   });
 });

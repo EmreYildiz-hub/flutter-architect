@@ -6,7 +6,7 @@ import { DEFAULT_CHOICES } from '../../src/core/config/architectureConfig';
 import type { FlutterArchitectApi } from '../../src/extension';
 import { CommandIds } from '../../src/commands/commandIds';
 
-const EXTENSION_ID = 'your-publisher-id.flutter-architect';
+const EXTENSION_ID = 'EmreY.flutter-architect';
 
 describe('Project analysis and templates', () => {
   let api: FlutterArchitectApi;

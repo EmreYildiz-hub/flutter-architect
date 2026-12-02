@@ -4,11 +4,10 @@
 
 | File | Field | Placeholder | Replace with |
 |---|---|---|---|
-| `package.json` | `publisher` | `your-publisher-id` | Your Marketplace publisher ID |
-| `test/integration/*.test.ts` | `EXTENSION_ID` | `your-publisher-id.flutter-architect` | `<publisher>.flutter-architect` |
 | `LICENSE` | copyright holder | `Flutter Architect contributors` | Your name or organisation (optional) |
 
-The repository is https://github.com/EmreYildiz-hub/flutter-architect.
+The publisher is `EmreY` (extension ID `EmreY.flutter-architect`) and the repository is
+https://github.com/EmreYildiz-hub/flutter-architect.
 
 The README uses relative image links (`media/screenshots/*.png`). `vsce` rewrites them to your repository's
 raw URLs, so the **repository must be public** and contain the screenshots for the images to show on the
