@@ -1,6 +1,8 @@
 import * as vscode from 'vscode';
 import { DEFAULT_MODEL_FIELDS, parseFields } from '../core/naming/fields';
 import { featureNames, snakeCase } from '../core/naming/naming';
+import { parsePubspec } from '../core/flutter/pubspec';
+import { usesMaterialUi } from '../generators/architecture/dart';
 import { generateFeature } from '../generators/feature/featureGenerator';
 import { ALL_PARTS, type FeatureParts } from '../generators/feature/featureSpec';
 import { generateEmptyPage, generateModel } from '../generators/standalone';
@@ -87,8 +89,10 @@ export class TemplateService {
 
   /** Creates a template from a built-in generator's output, following the project's architecture. */
   async createFromBuiltIn(projectId: string, name: string, description: string, source: TemplateSource): Promise<string> {
-    const { project } = this.architecture.locate(projectId);
+    const { project, fs } = this.architecture.locate(projectId);
     const config = project.config;
+    const pubspecText = await fs.readText('pubspec.yaml');
+    const materialUi = pubspecText !== undefined && usesMaterialUi(parsePubspec(pubspecText));
     if (!config) {
       throw new UserFacingError(translator()('generator.noConfig'));
     }
@@ -97,7 +101,7 @@ export class TemplateService {
     const none: FeatureParts = { model: false, data: false, state: false, pages: [], widget: false, registerDependencies: false };
     const state = config.stateManagement === 'both' ? 'cubit' : config.stateManagement;
     const feature = (parts: FeatureParts, s: 'cubit' | 'bloc' | 'none' = state) =>
-      generateFeature({ packageName: SENTINEL_PACKAGE, names, choices: config, state: s, fields, parts }).operations;
+      generateFeature({ packageName: SENTINEL_PACKAGE, names, choices: config, state: s, fields, parts, materialUi }).operations;
     let operations;
     switch (source) {
       case 'feature':
@@ -114,7 +118,7 @@ export class TemplateService {
         operations = generateModel(SENTINEL_PACKAGE, names.entity, `features/${names.feature}/data/models`, fields, config.modelGeneration).operations;
         break;
       case 'page':
-        operations = generateEmptyPage(names.entity, `features/${names.feature}/presentation/pages`).operations;
+        operations = generateEmptyPage(names.entity, `features/${names.feature}/presentation/pages`, materialUi).operations;
         break;
     }
     const files: TemplateFile[] = operations

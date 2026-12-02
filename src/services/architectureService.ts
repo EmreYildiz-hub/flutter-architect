@@ -17,6 +17,7 @@ import {
   type PackageStatus,
 } from '../core/package_manager/packageRequirements';
 import { CONFIG_PATH, generateArchitecture } from '../generators/architecture/architectureGenerator';
+import { usesMaterialUi } from '../generators/architecture/dart';
 import type { MessageKey } from '../localization/en';
 import { translator } from '../settings/extensionSettings';
 import type { ArchitecturePreview, GenerationResult, PreviewWarning } from '../webview/protocol';
@@ -182,6 +183,7 @@ export class ArchitectureService {
     }
     const output = generateArchitecture({
       packageName: pubspec.name,
+      materialUi: usesMaterialUi(pubspec),
       choices,
       ...(project.config && { previousConfig: project.config }),
       ...(previousRaw && { previousConfigRaw: previousRaw }),

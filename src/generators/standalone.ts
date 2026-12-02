@@ -3,7 +3,7 @@ import type { FileOperation } from '../core/filesystem/fileTransaction';
 import { dartType, type FieldSpec } from '../core/naming/fields';
 import { dartName, snakeCase, words, type DartName } from '../core/naming/naming';
 import type { PackageRequirement } from '../core/package_manager/packageRequirements';
-import { dartString, file, lines, titleFromPackageName } from './architecture/dart';
+import { dartString, file, lines, materialImport, titleFromPackageName } from './architecture/dart';
 import { modelFile } from './model/modelTemplates';
 
 /** "product" or "ProductModel" → ProductModel / product_model.dart. */
@@ -72,7 +72,7 @@ function customBody(fields: readonly FieldSpec[]): string {
   return tap ? `InkWell(onTap: ${tap.name}, child: ${content})` : content;
 }
 
-export function generateWidget(name: string, folder: string, kind: WidgetKind, fields: readonly FieldSpec[]): StandaloneResult {
+export function generateWidget(name: string, folder: string, kind: WidgetKind, fields: readonly FieldSpec[], materialUi = false): StandaloneResult {
   const n = widgetName(name);
   const used = kind === 'custom' ? fields : [];
   const { ctor, decls } = props(used);
@@ -80,7 +80,7 @@ export function generateWidget(name: string, folder: string, kind: WidgetKind, f
     kind === 'stateful'
       ? file(
           lines(
-            "import 'package:flutter/material.dart';",
+            `import '${materialImport(materialUi)}';`,
             '',
             `class ${n.className} extends StatefulWidget {`,
             `  const ${n.className}({super.key});`,
@@ -99,7 +99,7 @@ export function generateWidget(name: string, folder: string, kind: WidgetKind, f
         )
       : file(
           lines(
-            "import 'package:flutter/material.dart';",
+            `import '${materialImport(materialUi)}';`,
             '',
             `class ${n.className} extends StatelessWidget {`,
             `  const ${n.className}(${ctor});`,
@@ -121,14 +121,14 @@ export function pageName(input: string): DartName {
   return w[w.length - 1] === 'page' ? dartName(...w) : dartName(...w, 'page');
 }
 
-export function generateEmptyPage(name: string, folder: string): StandaloneResult {
+export function generateEmptyPage(name: string, folder: string, materialUi = false): StandaloneResult {
   const n = pageName(name);
   const title = words(snakeCase(name).replace(/_page$/, ''))
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ');
   const content = file(
     lines(
-      "import 'package:flutter/material.dart';",
+      `import '${materialImport(materialUi)}';`,
       '',
       `class ${n.className} extends StatelessWidget {`,
       `  const ${n.className}({super.key});`,

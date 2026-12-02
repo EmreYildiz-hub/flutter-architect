@@ -132,7 +132,7 @@ export function appBlocObserver(ctx: DartContext): string {
   );
 }
 
-export function appTheme(c: ArchitectureChoices): string {
+export function appTheme(ctx: DartContext, c: ArchitectureChoices): string {
   const light = lines(
     '  static ThemeData get light => ThemeData(',
     '    colorScheme: ColorScheme.fromSeed(seedColor: seedColor),',
@@ -150,7 +150,7 @@ export function appTheme(c: ArchitectureChoices): string {
   );
   return file(
     lines(
-      "import 'package:flutter/material.dart';",
+      imports(ctx, ['package:flutter/material.dart']),
       '',
       '/// Light and dark themes of the app.',
       'abstract final class AppTheme {',
@@ -164,10 +164,10 @@ export function appTheme(c: ArchitectureChoices): string {
   );
 }
 
-export function contextExtensions(): string {
+export function contextExtensions(ctx: DartContext): string {
   return file(
     lines(
-      "import 'package:flutter/material.dart';",
+      imports(ctx, ['package:flutter/material.dart']),
       '',
       '/// Shortcuts for frequently used inherited values.',
       'extension BuildContextX on BuildContext {',

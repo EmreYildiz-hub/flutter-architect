@@ -87,7 +87,7 @@ function featurePackages(ctx: FeatureContext, register: boolean): PackageRequire
 /** Generates a feature (or a subset of it for the standalone generators). Pure. */
 export function generateFeature(input: FeatureInput, sources: FeatureSources = {}): FeatureGeneration {
   const ctx = createFeatureContext(input);
-  const dart: DartContext = { packageName: input.packageName, appTitle: titleFromPackageName(input.packageName) };
+  const dart: DartContext = { packageName: input.packageName, appTitle: titleFromPackageName(input.packageName), materialUi: input.materialUi === true };
   const parts = input.parts;
   const register = parts.registerDependencies;
   const ops: FileOperation[] = [];

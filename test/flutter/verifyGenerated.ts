@@ -29,6 +29,7 @@ import { addNetwork, addStorage } from '../../src/generators/infrastructure/infr
 import { registerGeneratedPages, registerRoute } from '../../src/generators/routing/routeRegistration';
 import type { EditResult } from '../../src/generators/shared/edits';
 import { createConfig } from '../../src/core/config/architectureConfig';
+import { usesMaterialUi } from '../../src/generators/architecture/dart';
 import { analyzeProject } from '../../src/analyzers/projectAnalyzer';
 import { renderTemplate, SENTINEL_NAME, SENTINEL_PACKAGE, templateVariables, toTemplate } from '../../src/templates/templateEngine';
 import { runProcess } from '../../src/utils/process';
@@ -105,6 +106,9 @@ const FIELDS = parseFields(
   'id: int, name: String, price: double?, active: bool, tags: List<String>, created_at: DateTime, note: String?',
 ).fields;
 
+/** Set from the `flutter create` base project: Flutter 3.47+ projects depend on material_ui. */
+let MATERIAL_UI = false;
+
 async function generateFeatures(
   fs: NodeFileSystem,
   choices: ArchitectureChoices,
@@ -119,6 +123,7 @@ async function generateFeatures(
       choices,
       state: projectState,
       fields: FIELDS,
+      materialUi: MATERIAL_UI,
       parts: { ...ALL_PARTS, registerRoutes: true, pages: listable ? ['list', 'detail', 'form'] : ['detail', 'form'] },
     },
     {
@@ -127,6 +132,7 @@ async function generateFeatures(
       choices,
       state: otherState,
       fields: parseFields('id: String, quantity: int, meta: Map<String, dynamic>?').fields,
+      materialUi: MATERIAL_UI,
       parts: { ...ALL_PARTS, widget: false, pages: listable ? ['list', 'form'] : ['form'] },
     },
   ];
@@ -140,7 +146,7 @@ async function generateFeatures(
     if (input.parts.registerRoutes) {
       const index = await projectIndex(fs);
       const pages = operations.filter((o) => /\/pages\/[^/]+_page\.dart$/.test(o.path)).map((o) => o.path);
-      const routes = registerGeneratedPages(operations, pages, { packageName: 'verify_app', routing: choices.routing, files: index.files, importOf: index.importOf });
+      const routes = registerGeneratedPages(operations, pages, { packageName: 'verify_app', materialUi: MATERIAL_UI, routing: choices.routing, files: index.files, importOf: index.importOf });
       for (const op of routes.operations) {
         const i = operations.findIndex((o) => o.path === op.path);
         if (i >= 0) {
@@ -158,9 +164,9 @@ async function generateFeatures(
   }
   const ctx = createFeatureContext(inputs[0] as FeatureInput);
   const model = generateModel('verify_app', 'Product Image', ctx.paths.models, parseFields('url: String, width: int?, takenAt: DateTime?').fields, choices.modelGeneration);
-  const widget = generateWidget('price badge', 'shared/widgets', 'custom', parseFields('label: String, onTap: VoidCallback?', { allowWidgetTypes: true }).fields);
-  const stateful = generateWidget('rating bar', ctx.paths.widgets, 'stateful', []);
-  const page = generateEmptyPage('settings', ctx.paths.pages);
+  const widget = generateWidget('price badge', 'shared/widgets', 'custom', parseFields('label: String, onTap: VoidCallback?', { allowWidgetTypes: true }).fields, MATERIAL_UI);
+  const stateful = generateWidget('rating bar', ctx.paths.widgets, 'stateful', [], MATERIAL_UI);
+  const page = generateEmptyPage('settings', ctx.paths.pages, MATERIAL_UI);
   for (const r of [model, widget, stateful, page]) {
     await write(fs, r.operations, new Set());
     packages.push(...r.packages);
@@ -171,7 +177,7 @@ async function generateFeatures(
   const settings = page.operations[0];
   if (settings?.kind === 'file') {
     const index = await projectIndex(fs);
-    codeGeneration ||= await applyEdit(fs, registerRoute({ className: 'SettingsPage', filePath: settings.path, params: [] }, { packageName: 'verify_app', routing: choices.routing, files: index.files, importOf: index.importOf }));
+    codeGeneration ||= await applyEdit(fs, registerRoute({ className: 'SettingsPage', filePath: settings.path, params: [] }, { packageName: 'verify_app', materialUi: MATERIAL_UI, routing: choices.routing, files: index.files, importOf: index.importOf }));
   }
   await fs.createDirectory('lib/core/services').catch(() => undefined);
   await fs.writeText(
@@ -210,6 +216,7 @@ async function generateFeatures(
     choices,
     state: projectState,
     fields: FIELDS,
+    materialUi: MATERIAL_UI,
     parts: { ...ALL_PARTS, registerDependencies: false, pages: listable ? ['list', 'detail'] : ['detail'] },
   }).operations.map((o) => ({ path: toTemplate(o.path), content: toTemplate(o.kind === 'file' ? o.content : '') }));
   await write(fs, renderTemplate(template, templateVariables('team members', 'verify_app')), new Set());
@@ -300,6 +307,8 @@ async function main(): Promise<void> {
   let failures = 0;
   try {
     await step('flutter create', FLUTTER, ['create', '--no-pub', '--project-name', 'verify_app', base], work);
+    MATERIAL_UI = usesMaterialUi(parsePubspec(readFileSync(join(base, 'pubspec.yaml'), 'utf8')));
+    process.stdout.write(`    Material import: ${MATERIAL_UI ? 'package:material_ui' : 'package:flutter/material'}\n`);
     for (const [index, scenario] of SCENARIOS.entries()) {
       if (only.length && !only.includes(index + 1)) {
         continue;
@@ -309,7 +318,7 @@ async function main(): Promise<void> {
       cpSync(base, dir, { recursive: true });
       try {
         const fs = new NodeFileSystem(dir);
-        const { operations } = generateArchitecture({ packageName: 'verify_app', choices: scenario.choices });
+        const { operations } = generateArchitecture({ packageName: 'verify_app', choices: scenario.choices, materialUi: MATERIAL_UI });
         const plan = await planChanges(fs, operations);
         const conflicts = new Set(plan.changes.filter((c) => c.status === 'conflict').map((c) => c.operation.path));
         await applyPlan(fs, plan, { acceptedConflicts: conflicts });

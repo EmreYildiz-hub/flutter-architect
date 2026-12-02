@@ -2,6 +2,7 @@ import type { Routing } from '../../core/config/architectureConfig';
 import { addClassMembers, addImports, appendToList, insertBeforeLine, parseClasses, type ConstructorParam } from '../../core/dart/dartSource';
 import { camelCase, words } from '../../core/naming/naming';
 import type { FileOperation } from '../../core/filesystem/fileTransaction';
+import { materialImport } from '../architecture/dart';
 import { emptyEdit, isResolvableType, mergeEdit, overlay, stripNullable, writeEdit, type EditResult } from '../shared/edits';
 
 export const ROUTER_FILE = 'lib/core/routing/app_router.dart';
@@ -18,6 +19,8 @@ export interface PageTarget {
 
 export interface RouteContext {
   readonly packageName: string;
+  /** Project uses material_ui instead of package:flutter/material.dart. */
+  readonly materialUi?: boolean;
   readonly routing: Routing;
   readonly files: ReadonlyMap<string, string>;
   readonly importOf: (className: string) => string | undefined;
@@ -154,7 +157,7 @@ export function registerRoute(page: PageTarget, ctx: RouteContext): EditResult {
       writeEdit(
         edit,
         ROUTER_FILE,
-        addImports(updated, ctx.packageName, [pageImport, ...argImports, ...(needsFlutter ? ['package:flutter/material.dart'] : [])]),
+        addImports(updated, ctx.packageName, [pageImport, ...argImports, ...(needsFlutter ? [materialImport(ctx.materialUi)] : [])]),
         true,
       );
       const source = ctx.files.get(page.filePath);

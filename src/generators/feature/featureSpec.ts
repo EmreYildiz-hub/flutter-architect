@@ -48,6 +48,8 @@ export interface FeatureInput {
   readonly fields: readonly FieldSpec[];
   readonly parts: FeatureParts;
   readonly existing?: ExistingParts;
+  /** Project uses material_ui instead of package:flutter/material.dart. */
+  readonly materialUi?: boolean;
 }
 
 /** Resolved everything a template needs: names, paths and flags. */

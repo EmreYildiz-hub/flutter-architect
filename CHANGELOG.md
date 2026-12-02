@@ -16,6 +16,9 @@ First Marketplace release.
 - Test matrix documenting how every required scenario is covered (`docs/TESTING.md`).
 
 ### Changed
+- Flutter 3.47+ projects (which depend on `material_ui`) get `package:material_ui/material_ui.dart` imports
+  instead of the deprecated `package:flutter/material.dart`; older projects keep the Flutter import.
+- On Windows, a missing Flutter SDK is reported as “Flutter SDK not found” instead of a cmd.exe error.
 - Errors while writing files (a file changed after the preview, a blocked path, a failed write) are shown in
   the interface language, including whether the run was rolled back.
 - Marketplace metadata: categories, keywords, pricing, screenshots in both READMEs.

@@ -5,7 +5,7 @@ import {
   generateArchitecture,
   isFlutterTemplateFile,
 } from '../../src/generators/architecture/architectureGenerator';
-import { delimited, dartString, imports, titleFromPackageName } from '../../src/generators/architecture/dart';
+import { delimited, dartString, imports, titleFromPackageName, usesMaterialUi } from '../../src/generators/architecture/dart';
 
 function generate(c: Partial<ArchitectureChoices> = {}) {
   const { operations, config } = generateArchitecture({ packageName: 'shop', choices: { ...DEFAULT_CHOICES, ...c } });
@@ -158,5 +158,30 @@ describe('Dart emit helpers', () => {
   it('escapes Dart strings and builds titles', () => {
     assert.equal(dartString("it's $5"), "'it\\'s \\$5'");
     assert.equal(titleFromPackageName('my_shop_app'), 'My Shop App');
+  });
+});
+
+describe('Material import (Flutter 3.47+ material_ui)', () => {
+  const material = (materialUi: boolean) =>
+    generateArchitecture({ packageName: 'shop', choices: DEFAULT_CHOICES, materialUi }).operations
+      .filter((o) => o.kind === 'file')
+      .map((o) => (o.kind === 'file' ? o.content : ''))
+      .join('\n');
+
+  it('uses package:material_ui when the project depends on it', () => {
+    const all = material(true);
+    assert.match(all, /import 'package:material_ui\/material_ui.dart';/);
+    assert.doesNotMatch(all, /package:flutter\/material.dart/);
+  });
+
+  it('keeps package:flutter/material.dart otherwise', () => {
+    const all = material(false);
+    assert.match(all, /import 'package:flutter\/material.dart';/);
+    assert.doesNotMatch(all, /material_ui/);
+  });
+
+  it('detects material_ui from the pubspec', () => {
+    assert.equal(usesMaterialUi({ dependencies: { flutter: {}, material_ui: {} } }), true);
+    assert.equal(usesMaterialUi({ dependencies: { flutter: {} } }), false);
   });
 });

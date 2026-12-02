@@ -3,6 +3,7 @@ import { analyzeProject, type AnalysisReport, type Finding } from '../analyzers/
 import { parsePubspec } from '../core/flutter/pubspec';
 import { requiredPackages } from '../core/package_manager/packageRequirements';
 import { generateArchitecture } from '../generators/architecture/architectureGenerator';
+import { usesMaterialUi } from '../generators/architecture/dart';
 import type { MessageKey } from '../localization/en';
 import { translator } from '../settings/extensionSettings';
 import type { ArchitectureService } from './architectureService';
@@ -41,7 +42,7 @@ export class AnalyzerService {
       directories,
       ...(config && {
         config,
-        expectedFiles: generateArchitecture({ packageName: pubspec.name, choices: config })
+        expectedFiles: generateArchitecture({ packageName: pubspec.name, choices: config, materialUi: usesMaterialUi(pubspec) })
           .operations.filter((o) => o.kind === 'file' && o.path.startsWith('lib/'))
           .map((o) => o.path),
         expectedPackages: requiredPackages(config).map((p) => p.name),

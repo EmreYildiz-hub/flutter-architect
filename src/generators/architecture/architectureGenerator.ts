@@ -24,6 +24,8 @@ export interface ArchitectureInput {
   readonly previousConfig?: ArchitectureConfig;
   /** Raw JSON of the previous config file, so unknown keys survive. */
   readonly previousConfigRaw?: Record<string, unknown>;
+  /** Project uses material_ui instead of package:flutter/material.dart. */
+  readonly materialUi?: boolean;
 }
 
 export interface ArchitectureOutput {
@@ -55,7 +57,7 @@ export function optionalFolders(c: ArchitectureChoices): readonly CustomFolder[]
  */
 export function generateArchitecture(input: ArchitectureInput): ArchitectureOutput {
   const c = input.choices;
-  const ctx: DartContext = { packageName: input.packageName, appTitle: titleFromPackageName(input.packageName) };
+  const ctx: DartContext = { packageName: input.packageName, appTitle: titleFromPackageName(input.packageName), materialUi: input.materialUi === true };
   const services = appServices(c);
   const ops: FileOperation[] = [];
   const write = (path: string, content: string) => ops.push({ kind: 'file', path, content });
@@ -72,7 +74,7 @@ export function generateArchitecture(input: ArchitectureInput): ArchitectureOutp
   write('lib/core/constants/app_constants.dart', core.appConstants(ctx));
   write('lib/core/errors/app_exception.dart', core.appException(c));
   write('lib/core/utils/result.dart', core.result(ctx));
-  write('lib/core/theme/app_theme.dart', core.appTheme(c));
+  write('lib/core/theme/app_theme.dart', core.appTheme(ctx, c));
   if (c.stateManagement !== 'none') {
     write('lib/core/utils/app_bloc_observer.dart', core.appBlocObserver(ctx));
   }
@@ -145,7 +147,7 @@ export function generateArchitecture(input: ArchitectureInput): ArchitectureOutp
   // Optional folders and the features root.
   for (const folder of optionalFolders(c)) {
     if (folder === 'core/extensions') {
-      write('lib/core/extensions/context_extensions.dart', core.contextExtensions());
+      write('lib/core/extensions/context_extensions.dart', core.contextExtensions(ctx));
     } else {
       dir(`lib/${folder}`);
     }

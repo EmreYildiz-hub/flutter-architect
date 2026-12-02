@@ -14,6 +14,7 @@ import { DEFAULT_MODEL_FIELDS, parseFields, type FieldSpec } from '../core/namin
 import { checkName, featureNames, snakeCase } from '../core/naming/naming';
 import { packageStatus, type PackageRequirement, type PackageStatus } from '../core/package_manager/packageRequirements';
 import { CONFIG_PATH } from '../generators/architecture/architectureGenerator';
+import { usesMaterialUi } from '../generators/architecture/dart';
 import { facadeNode } from '../generators/feature/dataLayer';
 import { generateFeature, INJECTION_PATH, validateFeature } from '../generators/feature/featureGenerator';
 import { createFeatureContext, type ExistingParts, type FeatureInput } from '../generators/feature/featureSpec';
@@ -252,6 +253,7 @@ export class GeneratorService {
       const fields: FieldSpec[] = parsed.fields.length > 0 || !request.parts.model ? parsed.fields : parseFields(DEFAULT_MODEL_FIELDS).fields;
       const input: FeatureInput = {
         packageName: pubspec.name,
+        materialUi: usesMaterialUi(pubspec),
         names,
         choices: config,
         state: request.state,
@@ -272,6 +274,7 @@ export class GeneratorService {
         const pagePaths = operations.filter((o) => /\/pages\/[^/]+_page\.dart$/.test(o.path)).map((o) => o.path);
         const routes = registerGeneratedPages(operations, pagePaths, {
           packageName: pubspec.name,
+          materialUi: usesMaterialUi(pubspec),
           routing: config.routing,
           files: index.files,
           importOf: (name) => importPath(index, name),
@@ -299,8 +302,8 @@ export class GeneratorService {
         request.kind === 'model'
           ? generateModel(pubspec.name, request.name, folder, parsed.fields, config.modelGeneration)
           : request.kind === 'widget'
-            ? generateWidget(request.name, folder, request.widgetKind, parsed.fields)
-            : generateEmptyPage(request.name, folder);
+            ? generateWidget(request.name, folder, request.widgetKind, parsed.fields, usesMaterialUi(pubspec))
+            : generateEmptyPage(request.name, folder, usesMaterialUi(pubspec));
       operations = result.operations;
       required = result.packages;
       if (result.codeGeneration) {
@@ -376,7 +379,7 @@ export class GeneratorService {
             params: found.cls.params ?? [],
             ...(request.routePath !== '' && { path: request.routePath }),
           },
-          { packageName, routing: config.routing, files, importOf: ctx.importOf },
+          { packageName, routing: config.routing, files, importOf: ctx.importOf, materialUi: usesMaterialUi(pubspec) },
         );
       }
     } else {

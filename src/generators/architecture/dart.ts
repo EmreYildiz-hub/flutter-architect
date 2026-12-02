@@ -5,6 +5,25 @@ export interface DartContext {
   readonly packageName: string;
   /** Human readable app title. */
   readonly appTitle: string;
+  /**
+   * True when the project depends on `material_ui` (Flutter 3.47+ projects).
+   * Material imports then use `package:material_ui/material_ui.dart`, because
+   * `package:flutter/material.dart` is deprecated there.
+   */
+  readonly materialUi?: boolean;
+}
+
+export const FLUTTER_MATERIAL = 'package:flutter/material.dart';
+export const MATERIAL_UI = 'package:material_ui/material_ui.dart';
+
+/** The Material import a project uses. */
+export function materialImport(materialUi: boolean | undefined): string {
+  return materialUi ? MATERIAL_UI : FLUTTER_MATERIAL;
+}
+
+/** True when the pubspec declares the material_ui package. */
+export function usesMaterialUi(pubspec: { readonly dependencies: Readonly<Record<string, unknown>> }): boolean {
+  return 'material_ui' in pubspec.dependencies;
 }
 
 /**
@@ -17,6 +36,7 @@ export function imports(ctx: DartContext, entries: readonly (string | false | un
     ...new Set(
       entries
         .filter((e): e is string => typeof e === 'string' && e.length > 0)
+        .map((e) => (e === FLUTTER_MATERIAL ? materialImport(ctx.materialUi) : e))
         .map((e) => (e.startsWith('/') ? `package:${ctx.packageName}${e}` : e)),
     ),
   ];
