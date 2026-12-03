@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+
 ### Changed
 - **Scaffold Feature** now asks how to generate the model: **plain Dart class** (e.g. `class AuthModel` with
   hand-written `fromJson` / `toJson`, `copyWith`, `==` — no `.g.dart`, no `build_runner`), **json_serializable**
