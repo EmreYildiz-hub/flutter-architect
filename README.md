@@ -228,7 +228,7 @@ Architecture Wizard first.
 | Command / dashboard | What you enter | What is created |
 |---|---|---|
 | **Create Feature** (Features section) | name, state (project default or Cubit/Bloc/None), fields, parts | model, data layer, Cubit/Bloc, list/detail/form pages, list tile, DI registration |
-| **Scaffold Feature** (Explorer right-click on a folder, `Ctrl/Cmd+Alt+Shift+F`) | name only | the whole feature folder from your saved architecture, after a file list approval |
+| **Scaffold Feature** (Explorer right-click on a folder, `Ctrl/Cmd+Alt+Shift+F`) | name only | the whole feature folder from your saved architecture (asks: plain Dart class model or json_serializable / Freezed; the choice is remembered), after a file list approval |
 | **Create Cubit** | feature | `xxx_cubit.dart` + `xxx_state.dart` (Initial, Loading, Success, Error) |
 | **Create Bloc** | feature | `xxx_bloc.dart` + `xxx_event.dart` + `xxx_state.dart` |
 | **Create Service** | feature, optional model fields | interface + implementation (+ model) |

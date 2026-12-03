@@ -87,7 +87,7 @@ describe('Quick generators (Explorer / Command Palette)', () => {
   });
 
   it('scaffolds a feature from its name (asking Cubit or Bloc when the project uses both)', async () => {
-    const dialogs = scriptDialogs(['orders'], ['bloc']);
+    const dialogs = scriptDialogs(['orders'], ['bloc', 'manual']);
     try {
       await vscode.commands.executeCommand(CommandIds.scaffoldFeature, vscode.Uri.file(join(root, 'lib')));
     } finally {
@@ -107,6 +107,24 @@ describe('Quick generators (Explorer / Command Palette)', () => {
       assert.ok(existsSync(join(feature, file)), `missing ${file}`);
     }
     assert.match(readFileSync(join(root, 'lib', 'core', 'di', 'injection.dart'), 'utf8'), /OrderBloc/);
+    const model = readFileSync(join(feature, 'data/models/order_model.dart'), 'utf8');
+    assert.match(model, /class OrderModel \{/);
+    assert.doesNotMatch(model, /\.g\.dart/);
+  });
+
+  it('asks json_serializable or a plain class and remembers the choice', async () => {
+    const dialogs = scriptDialogs(['profiles'], ['cubit', 'json_serializable']);
+    try {
+      await vscode.commands.executeCommand(CommandIds.scaffoldFeature, vscode.Uri.file(join(root, 'lib')));
+    } finally {
+      dialogs.restore();
+    }
+    assert.deepEqual(dialogs.errors, []);
+    const model = readFileSync(join(root, 'lib', 'features', 'profiles', 'data', 'models', 'profile_model.dart'), 'utf8');
+    assert.match(model, /part 'profile_model\.g\.dart';/);
+    const saved = JSON.parse(readFileSync(join(root, '.flutter_architect', 'config.json'), 'utf8')) as { modelGeneration: string };
+    assert.equal(saved.modelGeneration, 'json_serializable');
+    assert.equal(api.projects.find((p) => p.id === projectId)?.config?.modelGeneration, 'json_serializable');
   });
 
   it('creates a common widget in the clicked folder', async () => {

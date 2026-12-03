@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- **Scaffold Feature** now asks how to generate the model: **plain Dart class** (e.g. `class AuthModel` with
+  hand-written `fromJson` / `toJson`, `copyWith`, `==` — no `.g.dart`, no `build_runner`), **json_serializable**
+  (`.g.dart` + `build_runner`) or **Freezed**. The project's saved setting is preselected, so pressing Enter keeps
+  the previous behaviour; a different choice is saved to `.flutter_architect/config.json` and preselected for the
+  next features.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added

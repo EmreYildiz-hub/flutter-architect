@@ -1,8 +1,10 @@
 import { isCommandId, type CommandId } from '../commands/commandIds';
 import {
+  isOptionValue,
   parseChoices,
   type ArchitectureChoices,
   type ChoiceChange,
+  type ModelGeneration,
   type RuleResult,
 } from '../core/config/architectureConfig';
 import type { Capability } from '../core/features/featureCatalog';
@@ -120,6 +122,11 @@ export interface FeatureRequest {
   /** Model fields, "name: Type" list. */
   readonly fields: string;
   readonly parts: FeatureParts;
+  /**
+   * Model generation for this feature (quick Scaffold Feature asks for it); saved as the project
+   * setting when it differs. Omitted: the project's saved setting.
+   */
+  readonly modelGeneration?: ModelGeneration;
 }
 
 export interface ModelRequest {
@@ -307,7 +314,18 @@ export function parseGeneratorRequest(raw: unknown): GeneratorRequest | undefine
       if (!parts || !text(raw['feature']) || !text(raw['fields']) || (state !== 'cubit' && state !== 'bloc' && state !== 'none')) {
         return undefined;
       }
-      return { kind: 'feature', feature: raw['feature'], state, fields: raw['fields'], parts };
+      const modelGeneration = raw['modelGeneration'];
+      if (modelGeneration !== undefined && !isOptionValue('modelGeneration', modelGeneration)) {
+        return undefined;
+      }
+      return {
+        kind: 'feature',
+        feature: raw['feature'],
+        state,
+        fields: raw['fields'],
+        parts,
+        ...(modelGeneration !== undefined && { modelGeneration }),
+      };
     }
     case 'model':
       return text(raw['name']) && text(raw['fields']) && text(raw['target'])

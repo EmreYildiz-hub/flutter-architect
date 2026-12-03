@@ -227,7 +227,7 @@ Sihirbazını çalıştırın.
 | Komut / panel | Girdiğiniz | Oluşturulanlar |
 |---|---|---|
 | **Feature Oluştur** (Feature'lar bölümü) | ad, state (proje varsayılanı veya Cubit/Bloc/Yok), alanlar, parçalar | model, veri katmanı, Cubit/Bloc, liste/detay/form sayfaları, liste satırı, DI kaydı |
-| **Feature İskeleti Oluştur** (Gezgin'de klasöre sağ tık, `Ctrl/Cmd+Alt+Shift+F`) | yalnızca ad | dosya listesi onayından sonra kayıtlı mimarinize göre tüm feature klasörü |
+| **Feature İskeleti Oluştur** (Gezgin'de klasöre sağ tık, `Ctrl/Cmd+Alt+Shift+F`) | yalnızca ad | dosya listesi onayından sonra kayıtlı mimarinize göre tüm feature klasörü (model için sorar: normal Dart sınıfı ya da json_serializable / Freezed; seçim hatırlanır) |
 | **Cubit Oluştur** | feature | `xxx_cubit.dart` + `xxx_state.dart` (Initial, Loading, Success, Error) |
 | **Bloc Oluştur** | feature | `xxx_bloc.dart` + `xxx_event.dart` + `xxx_state.dart` |
 | **Service Oluştur** | feature, isteğe bağlı model alanları | arayüz + implementasyon (+ model) |

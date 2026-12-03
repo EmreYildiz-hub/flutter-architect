@@ -3,7 +3,7 @@ import { createConfig, DEFAULT_CHOICES, type ArchitectureChoices } from '../../s
 import { featureNames } from '../../src/core/naming/naming';
 import { generateArchitecture } from '../../src/generators/architecture/architectureGenerator';
 import { generateFeature, validateFeature } from '../../src/generators/feature/featureGenerator';
-import { quickFeatureRequest, quickFeatureState } from '../../src/generators/feature/quickFeature';
+import { featureChoices, modelGenerationOrder, quickFeatureRequest, quickFeatureState } from '../../src/generators/feature/quickFeature';
 import { addNetwork } from '../../src/generators/infrastructure/infrastructure';
 import {
   generateCommonWidget,
@@ -201,5 +201,46 @@ describe('injectable name clashes', () => {
     }
     const products = generateFeature({ packageName: 'shop', names: featureNames('products'), choices: c, state: 'bloc', fields: [], parts: request.parts }).operations;
     assert.ok(products.some((o) => o.kind === 'file' && o.content.includes("import 'package:injectable/injectable.dart';")));
+  });
+});
+
+describe('model generation choice in the quick feature scaffold', () => {
+  it('defaults to the saved setting and lists it first', () => {
+    const c = config({ modelGeneration: 'json_serializable' });
+    assert.equal(quickFeatureRequest(c, 'auth', 'cubit').modelGeneration, 'json_serializable');
+    assert.deepEqual(modelGenerationOrder('json_serializable'), ['json_serializable', 'manual', 'freezed']);
+    assert.deepEqual(modelGenerationOrder('manual'), ['manual', 'json_serializable', 'freezed']);
+    assert.equal(featureChoices(c, {}), c);
+    assert.equal(featureChoices(c, { modelGeneration: 'json_serializable' }), c);
+  });
+
+  for (const saved of ['json_serializable', 'freezed'] as const) {
+    it(`generates a plain Dart class without .g.dart when "normal class" is chosen (saved: ${saved})`, () => {
+      const c = config({ modelGeneration: saved });
+      const request = quickFeatureRequest(c, 'auth', 'cubit', 'manual');
+      const choices = featureChoices(c, request);
+      assert.equal(choices.modelGeneration, 'manual');
+      const result = generateFeature({ packageName: 'shop', names: featureNames('auth'), choices, state: 'cubit', fields: [], parts: request.parts });
+      const model = result.operations.find((o) => o.path.endsWith('/auth_model.dart'));
+      assert.ok(model && model.kind === 'file');
+      assert.match(model.content, /^class AuthModel \{/m);
+      assert.match(model.content, /factory AuthModel\.fromJson\(Map<String, dynamic> json\)/);
+      assert.match(model.content, /Map<String, dynamic> toJson\(\)/);
+      for (const op of result.operations) {
+        assert.ok(op.kind !== 'file' || !/\.g\.dart|\.freezed\.dart|json_annotation|freezed_annotation|@JsonSerializable|@freezed/.test(op.content), op.path);
+      }
+      assert.ok(!result.packages.some((p) => ['json_serializable', 'freezed', 'build_runner', 'json_annotation'].includes(p.name)));
+      assert.ok(!result.manualSteps.includes('runBuildRunner'));
+    });
+  }
+
+  it('generates json_serializable models with a .g.dart part when chosen', () => {
+    const c = config({ modelGeneration: 'manual' });
+    const request = quickFeatureRequest(c, 'auth', 'cubit', 'json_serializable');
+    const result = generateFeature({ packageName: 'shop', names: featureNames('auth'), choices: featureChoices(c, request), state: 'cubit', fields: [], parts: request.parts });
+    const model = result.operations.find((o) => o.path.endsWith('/auth_model.dart'));
+    assert.ok(model && model.kind === 'file');
+    assert.match(model.content, /part 'auth_model\.g\.dart';/);
+    assert.ok(result.manualSteps.includes('runBuildRunner'));
   });
 });

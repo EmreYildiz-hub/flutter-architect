@@ -18,6 +18,7 @@ import { usesMaterialUi } from '../generators/architecture/dart';
 import { facadeNode } from '../generators/feature/dataLayer';
 import { generateFeature, INJECTION_PATH, validateFeature } from '../generators/feature/featureGenerator';
 import { createFeatureContext, type ExistingParts, type FeatureInput } from '../generators/feature/featureSpec';
+import { featureChoices } from '../generators/feature/quickFeature';
 import { generateEmptyPage, generateModel, generateWidget } from '../generators/standalone';
 import { translator } from '../settings/extensionSettings';
 import type {
@@ -251,15 +252,16 @@ export class GeneratorService {
       const names = featureNames(request.feature);
       featureExists = project.features.includes(names.feature);
       const fields: FieldSpec[] = parsed.fields.length > 0 || !request.parts.model ? parsed.fields : parseFields(DEFAULT_MODEL_FIELDS).fields;
+      const choices = featureChoices(config, request);
       const input: FeatureInput = {
         packageName: pubspec.name,
         materialUi: usesMaterialUi(pubspec),
         names,
-        choices: config,
+        choices,
         state: request.state,
         fields,
         parts: request.parts,
-        existing: await this.existingParts(fs, { packageName: pubspec.name, names, choices: config, state: request.state, fields, parts: request.parts }),
+        existing: await this.existingParts(fs, { packageName: pubspec.name, names, choices, state: request.state, fields, parts: request.parts }),
       };
       problems = validateFeature(input);
       const injection = await fs.readText(INJECTION_PATH);
@@ -291,8 +293,11 @@ export class GeneratorService {
         manualSteps.push(...routes.manualSteps.filter((m) => !manualSteps.includes(m)));
         base.snippets.push(...routes.snippets);
       }
-      const configOp = await this.configOverride(fs, config, names.feature, request.state);
-      if (configOp && request.parts.state) {
+      // A model generation chosen for this feature becomes the project setting for the next ones.
+      const modelChanged = choices.modelGeneration !== config.modelGeneration;
+      const stateOp = request.parts.state ? await this.configOverride(fs, choices, names.feature, request.state) : undefined;
+      const configOp = stateOp ?? (modelChanged ? await this.configPatchOp(fs, config, { modelGeneration: choices.modelGeneration }) : undefined);
+      if (configOp) {
         operations.push(configOp);
         modifications.push(CONFIG_PATH);
       }

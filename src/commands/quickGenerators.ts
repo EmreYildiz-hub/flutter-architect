@@ -5,7 +5,7 @@ import { parsePubspec } from '../core/flutter/pubspec';
 import { checkName, snakeCase } from '../core/naming/naming';
 import { usesMaterialUi } from '../generators/architecture/dart';
 import type { FeatureState } from '../generators/feature/featureSpec';
-import { quickFeatureRequest, quickFeatureState } from '../generators/feature/quickFeature';
+import { modelGenerationOrder, quickFeatureRequest, quickFeatureState } from '../generators/feature/quickFeature';
 import {
   generateCommonWidget,
   supportsDropdownInitialValue,
@@ -145,7 +145,21 @@ export class QuickGenerators {
       state = picked.value;
     }
 
-    const request = quickFeatureRequest(config, name, state);
+    const savedModel = config.modelGeneration;
+    const model = await vscode.window.showQuickPick(
+      modelGenerationOrder(savedModel).map((m) => ({
+        label: t(`quick.feature.model.${m}` as MessageKey),
+        ...(m === savedModel && { description: t('quick.feature.model.saved') }),
+        detail: t(`quick.feature.model.${m}.detail` as MessageKey),
+        value: m,
+      })),
+      { title: t('quick.feature.title'), placeHolder: t('quick.feature.pickModel') },
+    );
+    if (!model) {
+      return;
+    }
+
+    const request = quickFeatureRequest(config, name, state, model.value);
     const preview = await this.deps.generators.preview(project.id, request);
     if (preview.problems.length > 0) {
       throw new UserFacingError(t(`generator.problem.${preview.problems[0] as string}` as MessageKey));

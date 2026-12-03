@@ -21,7 +21,7 @@ import { parsePubspec } from '../../src/core/flutter/pubspec';
 import { ALL_PARTS, createFeatureContext, type FeatureInput } from '../../src/generators/feature/featureSpec';
 import { generateFeature, INJECTION_PATH } from '../../src/generators/feature/featureGenerator';
 import { generateEmptyPage, generateModel, generateWidget } from '../../src/generators/standalone';
-import { quickFeatureRequest, quickFeatureState } from '../../src/generators/feature/quickFeature';
+import { featureChoices, quickFeatureRequest, quickFeatureState } from '../../src/generators/feature/quickFeature';
 import { generateCommonWidget, supportsDropdownInitialValue, WRAPPED_WIDGETS } from '../../src/generators/widget/commonWidget';
 import { DEFAULT_MODEL_FIELDS } from '../../src/core/naming/fields';
 import type { FileOperation } from '../../src/core/filesystem/fileTransaction';
@@ -142,14 +142,16 @@ async function generateFeatures(
   // Quick "Scaffold Feature" command: name only, everything else from the config.
   const config = createConfig(choices);
   const quickState = quickFeatureState(config, 'orders') ?? 'cubit';
+  // Plain Dart model whatever the project uses (the command asks; manual is the no-.g.dart answer).
+  const quick = quickFeatureRequest(config, 'orders', quickState, 'manual');
   inputs.push({
     packageName: 'verify_app',
     names: featureNames('orders'),
-    choices,
+    choices: featureChoices(choices, quick),
     state: quickState,
     fields: parseFields(DEFAULT_MODEL_FIELDS).fields,
     materialUi: MATERIAL_UI,
-    parts: quickFeatureRequest(config, 'orders', quickState).parts,
+    parts: quick.parts,
   });
   const packages: { name: string; dev: boolean }[] = [];
   let codeGeneration = false;
