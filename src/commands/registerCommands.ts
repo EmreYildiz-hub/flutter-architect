@@ -4,6 +4,7 @@ import { isSectionId } from '../core/features/sections';
 import { translator } from '../settings/extensionSettings';
 import { DashboardPanel, type DashboardDependencies } from '../webview/DashboardPanel';
 import { CommandIds, type CommandId } from './commandIds';
+import { QuickGenerators } from './quickGenerators';
 
 type Handler = (...args: unknown[]) => unknown;
 
@@ -30,6 +31,7 @@ function plannedHandler(capability: Capability, deps: DashboardDependencies): Ha
 }
 
 export function registerCommands(deps: DashboardDependencies): vscode.Disposable[] {
+  const quick = new QuickGenerators(deps);
   const handlers = new Map<CommandId, Handler>([
     [
       CommandIds.openDashboard,
@@ -40,11 +42,13 @@ export function registerCommands(deps: DashboardDependencies): vscode.Disposable
     [CommandIds.openSettings, () => DashboardPanel.show(deps, 'settings')],
     [CommandIds.initializeArchitecture, () => DashboardPanel.show(deps, 'architecture')],
     [CommandIds.createFeature, () => DashboardPanel.show(deps, 'features')],
+    [CommandIds.scaffoldFeature, (target?: unknown) => quick.scaffoldFeature(target)],
     [CommandIds.createCubit, () => DashboardPanel.show(deps, 'generators', 'cubit')],
     [CommandIds.createBloc, () => DashboardPanel.show(deps, 'generators', 'bloc')],
     [CommandIds.createService, () => DashboardPanel.show(deps, 'generators', 'service')],
     [CommandIds.createModel, () => DashboardPanel.show(deps, 'generators', 'model')],
     [CommandIds.createWidget, () => DashboardPanel.show(deps, 'generators', 'widget')],
+    [CommandIds.createCommonWidget, (target?: unknown) => quick.createCommonWidget(target)],
     [CommandIds.createPage, () => DashboardPanel.show(deps, 'generators', 'page')],
     [CommandIds.registerDependency, () => DashboardPanel.show(deps, 'generators', 'dependency')],
     [CommandIds.generateRouting, () => DashboardPanel.show(deps, 'generators', 'routing')],

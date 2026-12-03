@@ -73,6 +73,11 @@
         "category": "Flutter Architect"
       },
       {
+        "command": "flutterArchitect.scaffoldFeature",
+        "title": "%command.scaffoldFeature%",
+        "category": "Flutter Architect"
+      },
+      {
         "command": "flutterArchitect.createCubit",
         "title": "%command.createCubit%",
         "category": "Flutter Architect"
@@ -95,6 +100,11 @@
       {
         "command": "flutterArchitect.createWidget",
         "title": "%command.createWidget%",
+        "category": "Flutter Architect"
+      },
+      {
+        "command": "flutterArchitect.createCommonWidget",
+        "title": "%command.createCommonWidget%",
         "category": "Flutter Architect"
       },
       {
@@ -128,6 +138,20 @@
         "title": "%command.refreshProjects%",
         "category": "Flutter Architect",
         "icon": "$(refresh)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "flutterArchitect.scaffoldFeature",
+        "key": "ctrl+alt+shift+f",
+        "mac": "cmd+alt+shift+f",
+        "when": "flutterArchitect.hasFlutterProject && !inputFocus"
+      },
+      {
+        "command": "flutterArchitect.createCommonWidget",
+        "key": "ctrl+alt+shift+w",
+        "mac": "cmd+alt+shift+w",
+        "when": "flutterArchitect.hasFlutterProject && !inputFocus"
       }
     ],
     "viewsContainers": {
@@ -167,9 +191,29 @@
       ],
       "explorer/context": [
         {
-          "command": "flutterArchitect.createFeature",
+          "command": "flutterArchitect.scaffoldFeature",
           "when": "explorerResourceIsFolder && flutterArchitect.hasFlutterProject",
           "group": "flutterArchitect@1"
+        },
+        {
+          "command": "flutterArchitect.createCommonWidget",
+          "when": "flutterArchitect.hasFlutterProject",
+          "group": "flutterArchitect@2"
+        },
+        {
+          "command": "flutterArchitect.createFeature",
+          "when": "explorerResourceIsFolder && flutterArchitect.hasFlutterProject",
+          "group": "flutterArchitect@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "flutterArchitect.scaffoldFeature",
+          "when": "flutterArchitect.hasFlutterProject"
+        },
+        {
+          "command": "flutterArchitect.createCommonWidget",
+          "when": "flutterArchitect.hasFlutterProject"
         }
       ]
     },

@@ -106,6 +106,9 @@ export function generateArchitecture(input: ArchitectureInput): ArchitectureOutp
   if (c.network === 'dio') {
     write('lib/core/network/network_manager.dart', network.dioNetworkManager(ctx));
     write('lib/core/network/network_interceptor.dart', network.dioInterceptor(ctx));
+    for (const [path, content] of network.dioInterceptorFiles(ctx)) {
+      write(path, content);
+    }
   } else if (c.network === 'http') {
     write('lib/core/network/network_manager.dart', network.httpNetworkManager(ctx));
   } else if (c.network === 'custom') {

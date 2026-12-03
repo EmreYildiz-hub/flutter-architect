@@ -3,7 +3,7 @@ import { addClassMembers, insertBeforeLine } from '../../core/dart/dartSource';
 import type { PackageRequirement } from '../../core/package_manager/packageRequirements';
 import { titleFromPackageName, type DartContext } from '../architecture/dart';
 import { appException } from '../architecture/templates/core';
-import { dioInterceptor, dioNetworkManager, httpNetworkManager } from '../architecture/templates/network';
+import { dioInterceptor, dioInterceptorFiles, dioNetworkManager, httpNetworkManager } from '../architecture/templates/network';
 import { preferencesStorage, secureStorage } from '../architecture/templates/storage';
 import { registerDependency, type RegistrationContext } from '../dependency/registration';
 import { emptyEdit, mergeEdit, writeEdit, type EditResult } from '../shared/edits';
@@ -60,6 +60,9 @@ export function addNetwork(client: NetworkClient, config: ArchitectureConfig, ct
   if (client === 'dio') {
     const interceptor = 'lib/core/network/network_interceptor.dart';
     writeEdit(result, interceptor, dioInterceptor(d), ctx.files.has(interceptor));
+    for (const [path, content] of dioInterceptorFiles(d)) {
+      writeEdit(result, path, content, ctx.files.has(path));
+    }
   }
 
   const exceptions = ctx.files.get(APP_EXCEPTION);

@@ -227,15 +227,17 @@ Sihirbazını çalıştırın.
 | Komut / panel | Girdiğiniz | Oluşturulanlar |
 |---|---|---|
 | **Feature Oluştur** (Feature'lar bölümü) | ad, state (proje varsayılanı veya Cubit/Bloc/Yok), alanlar, parçalar | model, veri katmanı, Cubit/Bloc, liste/detay/form sayfaları, liste satırı, DI kaydı |
+| **Feature İskeleti Oluştur** (Gezgin'de klasöre sağ tık, `Ctrl/Cmd+Alt+Shift+F`) | yalnızca ad | dosya listesi onayından sonra kayıtlı mimarinize göre tüm feature klasörü |
 | **Cubit Oluştur** | feature | `xxx_cubit.dart` + `xxx_state.dart` (Initial, Loading, Success, Error) |
 | **Bloc Oluştur** | feature | `xxx_bloc.dart` + `xxx_event.dart` + `xxx_state.dart` |
 | **Service Oluştur** | feature, isteğe bağlı model alanları | arayüz + implementasyon (+ model) |
 | **Model Oluştur** | ad, alanlar, feature veya `lib/shared/models` | seçilen serileştirmeyle model |
 | **Widget Oluştur** | ad, Stateless / Stateful / Özel (özellikli) | feature içinde veya `lib/shared/widgets` altında widget |
+| **Ortak Widget Oluştur** (Gezgin'de sağ tık, `Ctrl/Cmd+Alt+Shift+W`) | ad, Stateless (varsayılan) / Stateful, sarılacak widget: TextFormField, Elevated/Filled/Outlined/Text buton, DropdownButtonFormField | `custom_text_form_field.dart` → gerekli alanlarıyla `CustomTextFormField` (ör. `textEditingController` → `controller:`), tıklanan klasörde veya `lib/shared/widgets` altında |
 | **Sayfa Oluştur** | Liste / Detay / Form / Boş | feature'ın Cubit/Bloc'una veya veri katmanına bağlı sayfa |
 | **Bağımlılık Kaydet** | `lib/` altından sınıf (önerilir), yaşam döngüsü | DI'nızda kayıt (aşağıya bakın) |
 | **Routing Oluştur** | sayfa sınıfı, isteğe bağlı URL yolu | router'ınızda rota (aşağıya bakın) |
-| **Network Ekle** | Dio veya HTTP | `NetworkManager` (+ interceptor), `NetworkException`, DI kaydı, config güncellemesi |
+| **Network Ekle** | Dio veya HTTP | `NetworkManager`, `NetworkException`, DI kaydı, config güncellemesi; Dio'da ayrıca auth (Bearer token), 401 ve retry interceptor'ları |
 | **Depolama Ekle** | Shared Preferences / Secure Storage / İkisi de | depolama sarmalayıcıları, DI kaydı, config güncellemesi |
 
 **Alanlar** virgül veya satırla ayrılmış `ad: Tip` biçiminde yazılır:
@@ -352,7 +354,7 @@ yazılabilir; bilinmeyen yer tutucular ve güvensiz yollar hiçbir şey yazılma
 ## Komutlar ve ayarlar
 
 Tüm komutlar Komut Paleti'nde **Flutter Architect:** altındadır — Paneli Aç · Mimariyi Başlat · Feature
-Oluştur · Cubit Oluştur · Bloc Oluştur · Service Oluştur · Model Oluştur · Widget Oluştur · Sayfa Oluştur ·
+Oluştur · Feature İskeleti Oluştur · Cubit Oluştur · Bloc Oluştur · Service Oluştur · Model Oluştur · Widget Oluştur · Ortak Widget Oluştur · Sayfa Oluştur ·
 Bağımlılık Kaydet · Routing Oluştur · Projeyi Analiz Et · Ayarları Aç ·
 Flutter Projelerini Yenile.
 

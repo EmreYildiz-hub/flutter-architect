@@ -1,4 +1,4 @@
-import { file, imports, lines, type DartContext } from '../architecture/dart';
+import { file, imports, injectableImport, lines, type DartContext } from '../architecture/dart';
 import { facadeNode } from './dataLayer';
 import { importOf, itemType, type FeatureContext } from './featureSpec';
 
@@ -66,7 +66,7 @@ function headerImports(ctx: FeatureContext, register: boolean): (string | false 
   return [
     'package:equatable/equatable.dart',
     'package:flutter_bloc/flutter_bloc.dart',
-    annotation(ctx, register) && 'package:injectable/injectable.dart',
+    annotation(ctx, register) && injectableImport([ctx.names.entity.className, itemType(ctx).className]),
     facade && importOf(facade.ifaceFolder, facade.iface),
     facade && importOf(ctx.clean ? ctx.paths.entities : ctx.paths.models, itemType(ctx)),
     facade?.method === 'call' && '/core/usecases/usecase.dart',

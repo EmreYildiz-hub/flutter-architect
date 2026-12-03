@@ -6,6 +6,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **Scaffold Feature** (`Flutter Architect: Scaffold Feature`, Explorer right-click on a folder,
+  `Ctrl+Alt+Shift+F` / `Cmd+Alt+Shift+F`): asks only for the feature name and fills `lib/features/<name>` with
+  everything the saved architecture calls for — model, data layer (service / repository / data source), Cubit or
+  Bloc with its state (asks which one when the project uses both), list and detail pages, list tile widget, DI
+  registration and routes. Shows the files and missing packages for approval before writing.
+- **Create Common Widget** (`Flutter Architect: Create Common Widget`, Explorer right-click, `Ctrl+Alt+Shift+W` /
+  `Cmd+Alt+Shift+W`): asks for a name (e.g. `custom_text_form_field` → `CustomTextFormField`), stateless (default)
+  or stateful, and the Flutter widget to wrap — `TextFormField`, `ElevatedButton`, `FilledButton`,
+  `OutlinedButton`, `TextButton` or `DropdownButtonFormField`. The parameters the wrapped widget needs become
+  constructor fields (e.g. `required this.textEditingController` → `controller: textEditingController`;
+  `items` / `onChanged` / `value` for a generic `CustomDropdown<T>`; `onPressed` / `text` for buttons). Created in
+  the clicked folder under `lib/`, otherwise in `lib/shared/widgets`.
+- **Dio network layer interceptors** in `lib/core/network/interceptors/`: `AuthInterceptor` (Bearer token from a
+  `tokenProvider`), `UnauthorizedInterceptor` (401 → `onUnauthorized` callback for sign-out or token refresh) and
+  `RetryInterceptor` (retries idempotent requests after timeouts, connection errors and 502/503/504 with
+  backoff). `NetworkManager` takes `tokenProvider`, `onUnauthorized` and `maxRetries`, exposes `dio`, accepts
+  `Options` and query parameters on every method and maps 401/403/5xx to clear `NetworkException` messages.
+  Also added by "Add Network" (Dio). No URLs, keys or tokens are generated.
+
+### Fixed
+- With GetIt + Injectable, features whose entity shares a name with an injectable class (e.g. "orders" →
+  `Order`, "environments" → `Environment`) no longer fail with `ambiguous_import`: the injectable import now
+  hides the clashing name.
+
 ## [1.0.0] - 2026-12-02
 
 First public release.

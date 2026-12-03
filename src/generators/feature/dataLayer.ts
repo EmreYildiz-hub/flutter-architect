@@ -1,5 +1,5 @@
 import type { DartName } from '../../core/naming/naming';
-import { file, imports, lines, type DartContext } from '../architecture/dart';
+import { file, imports, injectableImport, lines, type DartContext } from '../architecture/dart';
 import { importOf, type FeatureContext } from './featureSpec';
 
 /** One class of the feature's data chain (service, data source, repository, use case). */
@@ -135,7 +135,7 @@ export function implementationFile(dart: DartContext, ctx: FeatureContext, node:
   const annotation = injectableAnnotation(ctx, node, register);
   const own = node.iface !== node.impl;
   const header = [
-    annotation && 'package:injectable/injectable.dart',
+    annotation && injectableImport([ctx.names.entity.className, node.returns.className]),
     '/core/utils/result.dart',
     importOf(node.returnsFolder, node.returns),
     own && importOf(node.ifaceFolder, node.iface),

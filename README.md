@@ -228,15 +228,17 @@ Architecture Wizard first.
 | Command / dashboard | What you enter | What is created |
 |---|---|---|
 | **Create Feature** (Features section) | name, state (project default or Cubit/Bloc/None), fields, parts | model, data layer, Cubit/Bloc, list/detail/form pages, list tile, DI registration |
+| **Scaffold Feature** (Explorer right-click on a folder, `Ctrl/Cmd+Alt+Shift+F`) | name only | the whole feature folder from your saved architecture, after a file list approval |
 | **Create Cubit** | feature | `xxx_cubit.dart` + `xxx_state.dart` (Initial, Loading, Success, Error) |
 | **Create Bloc** | feature | `xxx_bloc.dart` + `xxx_event.dart` + `xxx_state.dart` |
 | **Create Service** | feature, optional model fields | interface + implementation (+ model) |
 | **Create Model** | name, fields, feature or `lib/shared/models` | model in the chosen serialization |
 | **Create Widget** | name, Stateless / Stateful / Custom (with properties) | widget in the feature or `lib/shared/widgets` |
+| **Create Common Widget** (Explorer right-click, `Ctrl/Cmd+Alt+Shift+W`) | name, Stateless (default) / Stateful, wrapped widget: TextFormField, Elevated/Filled/Outlined/Text button, DropdownButtonFormField | `custom_text_form_field.dart` → `CustomTextFormField` with the required fields (e.g. `textEditingController` → `controller:`), in the clicked folder or `lib/shared/widgets` |
 | **Create Page** | List / Detail / Form / Empty | page wired to the feature's Cubit/Bloc or data layer |
 | **Register Dependency** | class from `lib/` (suggested), lifecycle | registration in your DI (see below) |
 | **Generate Routing** | page class, optional URL path | route in your router (see below) |
-| **Add Network** | Dio or HTTP | `NetworkManager` (+ interceptor), `NetworkException`, DI registration, config update |
+| **Add Network** | Dio or HTTP | `NetworkManager`, `NetworkException`, DI registration, config update; with Dio also auth (Bearer token), 401 and retry interceptors |
 | **Add Storage** | Shared Preferences / Secure Storage / Both | storage wrappers, DI registration, config update |
 
 **Fields** are written as `name: Type`, comma or line separated:
@@ -356,8 +358,8 @@ placeholders and unsafe paths are rejected before anything is written.
 ## Commands and settings
 
 All commands are in the Command Palette under **Flutter Architect:** — Open Dashboard · Initialize
-Architecture · Create Feature · Create Cubit · Create Bloc · Create Service · Create Model · Create Widget ·
-Create Page · Register Dependency · Generate Routing · Analyze Project · Open Settings · Refresh Flutter Projects.
+Architecture · Create Feature · Scaffold Feature · Create Cubit · Create Bloc · Create Service · Create Model · Create Widget ·
+Create Common Widget · Create Page · Register Dependency · Generate Routing · Analyze Project · Open Settings · Refresh Flutter Projects.
 
 | Setting | Default | Description |
 |---|---|---|

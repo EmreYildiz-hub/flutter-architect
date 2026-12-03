@@ -21,6 +21,9 @@ import { parsePubspec } from '../../src/core/flutter/pubspec';
 import { ALL_PARTS, createFeatureContext, type FeatureInput } from '../../src/generators/feature/featureSpec';
 import { generateFeature, INJECTION_PATH } from '../../src/generators/feature/featureGenerator';
 import { generateEmptyPage, generateModel, generateWidget } from '../../src/generators/standalone';
+import { quickFeatureRequest, quickFeatureState } from '../../src/generators/feature/quickFeature';
+import { generateCommonWidget, supportsDropdownInitialValue, WRAPPED_WIDGETS } from '../../src/generators/widget/commonWidget';
+import { DEFAULT_MODEL_FIELDS } from '../../src/core/naming/fields';
 import type { FileOperation } from '../../src/core/filesystem/fileTransaction';
 import { readdirSync, readFileSync } from 'node:fs';
 import { parseClasses } from '../../src/core/dart/dartSource';
@@ -136,6 +139,18 @@ async function generateFeatures(
       parts: { ...ALL_PARTS, widget: false, pages: listable ? ['list', 'form'] : ['form'] },
     },
   ];
+  // Quick "Scaffold Feature" command: name only, everything else from the config.
+  const config = createConfig(choices);
+  const quickState = quickFeatureState(config, 'orders') ?? 'cubit';
+  inputs.push({
+    packageName: 'verify_app',
+    names: featureNames('orders'),
+    choices,
+    state: quickState,
+    fields: parseFields(DEFAULT_MODEL_FIELDS).fields,
+    materialUi: MATERIAL_UI,
+    parts: quickFeatureRequest(config, 'orders', quickState).parts,
+  });
   const packages: { name: string; dev: boolean }[] = [];
   let codeGeneration = false;
   for (const input of inputs) {
@@ -167,6 +182,14 @@ async function generateFeatures(
   const widget = generateWidget('price badge', 'shared/widgets', 'custom', parseFields('label: String, onTap: VoidCallback?', { allowWidgetTypes: true }).fields, MATERIAL_UI);
   const stateful = generateWidget('rating bar', ctx.paths.widgets, 'stateful', [], MATERIAL_UI);
   const page = generateEmptyPage('settings', ctx.paths.pages, MATERIAL_UI);
+  // "Create Common Widget": every wrapped widget, stateless and stateful.
+  const dropdownInitialValue = supportsDropdownInitialValue(parsePubspec((await fs.readText('pubspec.yaml')) ?? '').dartSdk);
+  for (const wraps of WRAPPED_WIDGETS) {
+    for (const kind of ['stateless', 'stateful'] as const) {
+      const common = generateCommonWidget({ name: `custom ${wraps} ${kind}`, kind, wraps, folder: 'shared/widgets', materialUi: MATERIAL_UI, dropdownInitialValue });
+      await write(fs, common.operations, new Set());
+    }
+  }
   for (const r of [model, widget, stateful, page]) {
     await write(fs, r.operations, new Set());
     packages.push(...r.packages);
@@ -197,7 +220,6 @@ async function generateFeatures(
       );
     }
   }
-  const config = createConfig(choices);
   for (const add of [
     (ctx: Parameters<typeof addNetwork>[2]) => addNetwork('dio', config, ctx),
     (ctx: Parameters<typeof addNetwork>[2]) => addStorage('both', config, ctx),

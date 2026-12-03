@@ -42,7 +42,14 @@ export function imports(ctx: DartContext, entries: readonly (string | false | un
   ];
   const dart = uris.filter((u) => u.startsWith('dart:')).sort();
   const pkg = uris.filter((u) => !u.startsWith('dart:')).sort();
-  const block = (list: string[]) => list.map((u) => `import '${u}';`).join('\n');
+  // An entry may carry a combinator: "package:x/x.dart hide Foo".
+  const block = (list: string[]) =>
+    list
+      .map((u) => {
+        const [uri, ...combinator] = u.split(' ');
+        return `import '${uri}'${combinator.length ? ` ${combinator.join(' ')}` : ''};`;
+      })
+      .join('\n');
   return [block(dart), block(pkg)].filter(Boolean).join('\n\n');
 }
 
@@ -91,4 +98,38 @@ export function arrow(indent: number, head: string, body: string): string {
   const pad = ' '.repeat(indent);
   const flat = `${pad}${head} => ${body};`;
   return flat.length <= PAGE_WIDTH ? flat : `${pad}${head} =>\n${pad}    ${body};`;
+}
+
+/** Classes exported by package:injectable that a generated class name can clash with. */
+const INJECTABLE_CLASSES: ReadonlySet<string> = new Set([
+  'DisposeMethod',
+  'Environment',
+  'ExternalModule',
+  'FactoryMethod',
+  'FactoryParam',
+  'GetItHelper',
+  'IgnoreParam',
+  'Injectable',
+  'InjectableInit',
+  'LazySingleton',
+  'Module',
+  'Named',
+  'NoEnvOrContains',
+  'NoEnvOrContainsAll',
+  'NoEnvOrContainsAny',
+  'Order',
+  'PostConstruct',
+  'PreResolve',
+  'Scope',
+  'SimpleEnvironmentFilter',
+  'Singleton',
+]);
+
+/**
+ * The injectable import, hiding exported classes that share a name with
+ * project classes the file uses (e.g. an `Order` entity for an "orders" feature).
+ */
+export function injectableImport(usedClassNames: readonly string[]): string {
+  const clashes = [...new Set(usedClassNames.filter((name) => INJECTABLE_CLASSES.has(name)))].sort();
+  return clashes.length ? `package:injectable/injectable.dart hide ${clashes.join(', ')}` : 'package:injectable/injectable.dart';
 }
