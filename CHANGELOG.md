@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
 ### Added
 - **Scaffold Feature** (`Flutter Architect: Scaffold Feature`, Explorer right-click on a folder,
   `Ctrl+Alt+Shift+F` / `Cmd+Alt+Shift+F`): asks only for the feature name and fills `lib/features/<name>` with
