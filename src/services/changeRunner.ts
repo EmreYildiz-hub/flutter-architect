@@ -54,6 +54,7 @@ export function ensureTrusted(): void {
 
 export class ChangeRunner {
   private readonly journals = new Map<string, TransactionJournal>();
+  private readonly runs = new Map<string, number>();
 
   constructor(
     private readonly log: vscode.LogOutputChannel,
@@ -71,6 +72,7 @@ export class ChangeRunner {
   }
 
   private remember(projectId: string, journal: TransactionJournal | undefined): void {
+    this.runs.set(projectId, this.runNumber(projectId) + 1);
     if (journal) {
       this.journals.set(projectId, journal);
     } else {
@@ -87,6 +89,11 @@ export class ChangeRunner {
       return Promise.resolve({ operations: [...operations], status: 'skipped' });
     }
     return formatOperations(resolveFlutterTools().dart, operations, sdkConstraint, (message) => this.log.warn(message));
+  }
+
+  /** Changes with every run and undo, so a caller can tell whether the last run is its own. */
+  runNumber(projectId: string): number {
+    return this.runs.get(projectId) ?? 0;
   }
 
   canUndo(projectId: string): boolean {

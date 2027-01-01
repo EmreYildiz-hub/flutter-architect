@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { createApiV1, type FlutterArchitectV1 } from './api/v1';
 import { registerCommands } from './commands/registerCommands';
 import { detectFlutterProjects } from './core/flutter/projectDetector';
 import type { ProjectSummary } from './core/flutter/projectSummary';
@@ -17,8 +18,9 @@ import { DashboardPanel, type DashboardDependencies } from './webview/DashboardP
 const ACTIVE_PROJECT_KEY = 'flutterArchitect.activeProjectId';
 const REFRESH_DEBOUNCE_MS = 400;
 
-/** Exposed for integration tests and future companion extensions. */
+/** Companion extensions use `v1`; the other members are internal and exposed for integration tests. */
 export interface FlutterArchitectApi {
+  readonly v1: FlutterArchitectV1;
   readonly projects: readonly ProjectSummary[];
   refreshProjects(): Promise<void>;
   readonly architecture: ArchitectureService;
@@ -107,6 +109,7 @@ export function activate(context: vscode.ExtensionContext): FlutterArchitectApi 
   log.info(`Flutter Architect ${deps.version} activated.`);
 
   return {
+    v1: createApiV1({ store, architecture, generators, runner }),
     get projects() {
       return store.projects;
     },
