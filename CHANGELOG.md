@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.3.0] - 2027-01-01
+
 ### Added
 - Versioned API (`exports.v1`) for companion extensions: wizard options, preview, apply, feature
   creation and undo. It never changes existing files and never opens a dialog.
